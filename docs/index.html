@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Content Opportunity Scoring & Decision-Support System | ML Engineering Portfolio</title>
+    <meta name="description" content="An honest machine learning audit and decision-support system for content refresh prioritization using 30,000 anonymized portfolio items.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #0b0f19;
+            --bg-header: #0f172a;
+            --bg-card: #161e2e;
+            --bg-card-hover: #1e293b;
+            --bg-subtle: #0f172a;
+            --border-main: #273549;
+            --border-focus: #38bdf8;
+            --text-title: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #60a5fa;
+            --accent-green: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --code-bg: #030712;
+            --nav-height: 64px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-body);
+            line-height: 1.7;
+            padding-top: var(--nav-height);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* NAVIGATION BAR */
+        .top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--nav-height);
+            background-color: rgba(11, 15, 25, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-main);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-title);
+            letter-spacing: -0.01em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-brand span {
+            color: var(--accent-cyan);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.25rem;
+            list-style: none;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-cyan);
+        }
+
+        /* HERO SECTION */
+        .hero-section {
+            background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0b0f19 70%);
+            border-bottom: 1px solid var(--border-main);
+            padding: 4.5rem 1.5rem 4rem;
+            text-align: center;
+        }
+
+        .hero-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .hero-badge-group {
+            display: flex;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.3rem 0.8rem;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .badge-cyan { background-color: rgba(56, 189, 248, 0.12); color: var(--accent-cyan); border: 1px solid rgba(56, 189, 248, 0.25); }
+        .badge-green { background-color: rgba(52, 211, 153, 0.12); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.25); }
+        .badge-amber { background-color: rgba(251, 191, 36, 0.12); color: var(--accent-amber); border: 1px solid rgba(251, 191, 36, 0.25); }
+
+        .hero-title-category {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.75rem;
+            font-weight: 800;
+            color: var(--text-title);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 780px;
+            margin: 0 auto 2.5rem;
+            font-weight: 400;
+        }
+
+        .hero-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* STATS GRID */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 1.25rem 1rem;
+            text-align: center;
+            transition: border-color 0.2s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-focus);
+        }
+
+        .stat-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--text-title);
+            line-height: 1.1;
+            margin-bottom: 0.25rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* MAIN CONTENT LAYOUT */
+        .page-body {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        /* COMPACT PROJECT OVERVIEW (4 COLUMNS) */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .overview-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .overview-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .overview-desc {
+            font-size: 0.925rem;
+            color: var(--text-body);
+            line-height: 1.5;
+        }
+
+        /* SECTION STYLING */
+        section {
+            margin-bottom: 4rem;
+            scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-main);
+        }
+
+        .section-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            background-color: rgba(56, 189, 248, 0.1);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+        }
+
+        h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-title);
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-title);
+            margin: 1.75rem 0 0.85rem;
+        }
+
+        p {
+            font-size: 1rem;
+            color: var(--text-body);
+            margin-bottom: 1.25rem;
+        }
+
+        ul, ol {
+            color: var(--text-body);
+            margin-left: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* METHODOLOGY PIPELINE VISUAL */
+        .pipeline-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .pipeline-step {
+            background-color: var(--bg-body);
+            border: 1px solid var(--border-main);
+            color: var(--text-title);
+            font-size: 0.825rem;
+            font-weight: 600;
+            padding: 0.5rem 0.85rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .pipeline-arrow {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* TABLES */
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            margin: 1.75rem 0;
+            background-color: var(--bg-card);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.925rem;
+        }
+
+        th {
+            background-color: var(--bg-subtle);
+            color: var(--text-title);
+            font-weight: 600;
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-main);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.85rem 1rem;
+            border-bottom: 1px solid var(--border-main);
+            color: var(--text-body);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: var(--bg-card-hover);
+        }
+
+        /* CALLOUT BOXES */
+        .callout {
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin: 1.5rem 0;
+            border-left: 4px solid;
+            background-color: var(--bg-card);
+        }
+
+        .callout-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .callout-finding {
+            border-color: var(--accent-amber);
+            background-color: rgba(251, 191, 36, 0.06);
+        }
+        .callout-finding .callout-title { color: var(--accent-amber); }
+
+        .callout-info {
+            border-color: var(--accent-cyan);
+            background-color: rgba(56, 189, 248, 0.06);
+        }
+        .callout-info .callout-title { color: var(--accent-cyan); }
+
+        .callout-danger {
+            border-color: var(--accent-red);
+            background-color: rgba(248, 113, 113, 0.06);
+        }
+        .callout-danger .callout-title { color: var(--accent-red); }
+
+        /* ACTION CARDS GRID */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.25rem;
+            margin: 1.75rem 0;
+        }
+
+        .action-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .action-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-name {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--text-title);
+        }
+
+        .action-count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            background-color: rgba(56, 189, 248, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        .action-desc {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* DOES VS DOES NOT COMPARISON BOX */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .comparison-card {
+            background-color: var(--bg-card);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-main);
+        }
+
+        .comparison-card.does {
+            border-top: 4px solid var(--accent-green);
+        }
+
+        .comparison-card.does-not {
+            border-top: 4px solid var(--accent-red);
+        }
+
+        .comparison-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .comparison-card.does .comparison-title { color: var(--accent-green); }
+        .comparison-card.does-not .comparison-title { color: var(--accent-red); }
+
+        .comparison-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .comparison-list li {
+            font-size: 0.9rem;
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        /* FIGURES */
+        .figure-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .figure-box img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid var(--border-main);
+        }
+
+        .figure-caption {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+            font-style: italic;
+        }
+
+        /* EXPANDABLE DETAILS */
+        details {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+        }
+
+        summary {
+            font-weight: 600;
+            color: var(--accent-cyan);
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        details[open] summary {
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-main);
+        }
+
+        /* CODE SPANS */
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background-color: var(--code-bg);
+            color: var(--accent-cyan);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        /* FOOTER */
+        footer {
+            border-top: 1px solid var(--border-main);
+            background-color: #070a12;
+            padding: 3rem 1.5rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        footer a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 900px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .comparison-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 2rem; }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: 1fr; }
+            .overview-grid { grid-template-columns: 1fr; }
+            .hero-title { font-size: 1.65rem; }
+            .top-nav { padding: 0 1rem; }
+            .nav-links { display: none; } /* Mobile Menu fallback */
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP STICKY NAVIGATION -->
+    <nav class="top-nav">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span>FlyRank</span> ML Research Case Study
+            </div>
+            <ul class="nav-links">
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#problem">Problem</a></li>
+                <li><a href="#data">Data Audit</a></li>
+                <li><a href="#methodology">Methodology</a></li>
+                <li><a href="#baseline">Baseline</a></li>
+                <li><a href="#results">Results</a></li>
+                <li><a href="#error-analysis">Audit Finding</a></li>
+                <li><a href="#playbook">Playbook</a></li>
+                <li><a href="#limitations">Limitations</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="hero-section">
+        <div class="hero-container">
+            <div class="hero-title-category">Content Opportunity Scoring</div>
+            <h1 class="hero-title">Decision-Support System for Content Refresh Prioritization</h1>
+            <p class="hero-subtitle">An end-to-end machine learning audit for ranking content refresh candidates using observable search, engagement, and freshness signals.</p>
+            
+            <div class="hero-badge-group">
+                <span class="badge badge-cyan">Methodology Audited</span>
+                <span class="badge badge-green">Decision-Support Pipeline</span>
+                <span class="badge badge-amber">Proxy Target Disclosed</span>
+            </div>
+
+            <div class="hero-meta">
+                <span><strong>Role:</strong> ML Engineering Lead</span>
+                <span><strong>Context:</strong> FlyRank Internship Project</span>
+                <span><strong>Date:</strong> August 2026</span>
+            </div>
+
+            <!-- STATS GRID -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">30,000</div>
+                    <div class="stat-label">Content Items</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">10</div>
+                    <div class="stat-label">Model Features</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Recommended Actions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">Proxy-Based</div>
+                    <div class="stat-label">Target Evaluation</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="page-body">
+
+        <!-- COMPACT 4-COLUMN PROJECT OVERVIEW -->
+        <div id="overview" class="overview-grid">
+            <div class="overview-card">
+                <div class="overview-title">1. Problem</div>
+                <div class="overview-desc">Prioritize decaying content pages for human editorial review across large publishing portfolios.</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-title">2. Approach</div>
+                <div class="overview-desc">Baseline scoring + supervised ML + out-of-sample client validation audit.</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-title">3. Output</div>
+                <div class="overview-desc">Ranked content opportunity queue mapped to diagnostic reason codes for editors.</div>
+            </div>
+            <div class="overview-card">
+                <div class="overview-title">4. Limitation</div>
+                <div class="overview-desc">Target <code>health_score</code> is a proxy, not demonstrated post-refresh traffic growth or ROI.</div>
+            </div>
+        </div>
+
+        <!-- METHODOLOGY LIFECYCLE FLOW -->
+        <div class="pipeline-container">
+            <div class="pipeline-step">W01 Research Question</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W02 Task Framing</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W03 Data Contract</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W03 Leakage Audit</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W04 Signal Audit</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W04 Baseline</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W05 ML Model</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W06 Validation</div>
+            <div class="pipeline-arrow">&rarr;</div>
+            <div class="pipeline-step">W07 Action Playbook</div>
+        </div>
+
+        <!-- SECTION 1: ABSTRACT -->
+        <section id="abstract">
+            <div class="section-header">
+                <span class="section-num">01</span>
+                <h2>Abstract</h2>
+            </div>
+            <p>Managing large-scale digital content portfolios requires identifying pages that have lost search visibility or user engagement and prioritizing them for human editorial review. This paper presents an end-to-end machine learning audit and decision-support system designed for <strong>Content Refresh / Content Opportunity Scoring</strong>. Using a dataset of 30,000 anonymized content items, we evaluated pre-outcome performance signals (<code>avg_position</code>, <code>impressions_90d</code>, <code>clicks_90d</code>, <code>ctr</code>, <code>content_age_days</code>, <code>engagement_rate</code>, <code>scroll_rate</code>, <code>word_count</code>, <code>search_volume</code>, <code>days_since_last_update</code>) to score and rank pages needing refresh attention. A rule-based baseline achieved a Precision@20% of <strong>0.3425</strong>, whereas machine learning models (Random Forest, HistGradientBoosting) achieved a Precision@20% of <strong>0.9992</strong> on standard test sets and <strong>1.0000</strong> under a client-grouped split when evaluated against the target proxy. Crucially, a rigorous methodological audit reveals that this model performance reflects <strong>proxy formula reconstruction</strong>—the model's ability to learn the underlying synthetic composite target formula—rather than proof of predicting Google algorithm behavior or guaranteed post-refresh traffic growth. The resulting system structures 30,000 portfolio items into prioritized, reason-coded editorial queues for human review with explicit safeguards and monitoring drift triggers.</p>
+        </section>
+
+        <!-- SECTION 2: PROBLEM -->
+        <section id="problem">
+            <div class="section-header">
+                <span class="section-num">02</span>
+                <h2>Problem Statement & Decision Context</h2>
+            </div>
+            <p>Digital publishing portfolios face natural performance decay over time. Topics evolve, competitor content emerges, and search engine ranking dynamics shift. However, manually auditing thousands of published articles is operationally infeasible for content teams.</p>
+
+            <div class="callout callout-info">
+                <div class="callout-title">Decision-Support Framing</div>
+                <p>The system operates strictly as a decision-support tool to rank candidate pages and provide diagnostic reason codes. It does <em>not</em> automatically edit content or publish changes.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 3: DATA OVERVIEW -->
+        <section id="data">
+            <div class="section-header">
+                <span class="section-num">03</span>
+                <h2>Data Overview & Integrity Audit</h2>
+            </div>
+            <p>The evaluation uses the primary anonymized dataset <code>content_refresh_anonymized.csv</code>, comprising <strong>30,000 content items</strong> and <strong>53 features</strong> across multiple client portfolios.</p>
+
+            <details>
+                <summary>Inspect Data Distribution Details & Privacy Isolation</summary>
+                <ul>
+                    <li><strong>Heavy Skewness:</strong> <code>search_volume</code> (median = 0, max = 74,000), <code>impressions_90d</code> (median = 1,240, max = 850,000), and <code>clicks_90d</code> exhibit extreme right-tail distributions.</li>
+                    <li><strong>Imputation Strategy:</strong> Missing values in <code>search_volume</code>, <code>trend_pct</code>, and <code>scroll_rate</code> were imputed using median values within feature pipelines.</li>
+                    <li><strong>Privacy Guarantee:</strong> All client IDs, content IDs, and query metrics are anonymized. Zero private domain names or unmasked URLs are present.</li>
+                </ul>
+            </details>
+        </section>
+
+        <!-- SECTION 4: METHODOLOGY & LEAKAGE AUDIT -->
+        <section id="methodology">
+            <div class="section-header">
+                <span class="section-num">04</span>
+                <h2>Methodology & Leakage Audit</h2>
+            </div>
+            <p>To ensure a rigorous validation, the feature vector was strictly isolated to 10 pre-outcome performance signals:</p>
+            <p><code>content_age_days</code>, <code>days_since_last_update</code>, <code>search_volume</code>, <code>impressions_90d</code>, <code>clicks_90d</code>, <code>ctr</code>, <code>avg_position</code>, <code>engagement_rate</code>, <code>scroll_rate</code>, <code>word_count</code>.</p>
+
+            <div class="callout callout-danger">
+                <div class="callout-title">Leakage Isolation Verdict</div>
+                <p>All decision-derived flags (<code>needs_refresh</code>, <code>needs_ctr_fix</code>, <code>is_quick_win</code>, <code>is_underperformer</code>, <code>is_declining</code>, <code>is_initial_refresh_candidate</code>, <code>baseline_score</code>, <code>reason_code</code>) and the target composite (<code>health_score</code>) were <strong>explicitly excluded</strong> from the input feature vector to prevent circular memorization.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 5: BASELINE -->
+        <section id="baseline">
+            <div class="section-header">
+                <span class="section-num">05</span>
+                <h2>Baseline Scoring Model</h2>
+            </div>
+            <p>We established a heuristic <strong>Rule-Based Baseline</strong> representing standard industry scoring rules:</p>
+            <p><code>Baseline Score = 0.40 &middot; Staleness + 0.30 &middot; Search Volume + 0.20 &middot; Impressions + 0.10 &middot; CTR Opportunity</code></p>
+
+            <p><strong>Baseline Performance:</strong> Precision@20% = <strong>0.3425</strong> (34.25%). A linear heuristic rule provides marginal improvement over a random 20% baseline, failing to capture complex non-linear signal interactions.</p>
+        </section>
+
+        <!-- SECTION 6 & 7: MODEL & VALIDATION -->
+        <section id="models">
+            <div class="section-header">
+                <span class="section-num">06</span>
+                <h2>Machine Learning Model Suite & Validation Design</h2>
+            </div>
+            <p>Four regression models were trained on the isolated 10-feature vector using two evaluation splits:</p>
+            <ol>
+                <li><strong>Random 80/20 Train/Test Split:</strong> Standard random sample (N = 6,000 test items).</li>
+                <li><strong>Client-Grouped Split (<code>GroupShuffleSplit</code>):</strong> Grouped by <code>client_id</code> to evaluate out-of-sample generalization across unseen client portfolios.</li>
+            </ol>
+        </section>
+
+        <!-- SECTION 8: RESULTS TABLE -->
+        <section id="results">
+            <div class="section-header">
+                <span class="section-num">07</span>
+                <h2>Quantitative Results</h2>
+            </div>
+            <p>The table below presents MAE, $R^2$, and Precision@20% evaluated strictly against the <code>health_score</code> target proxy:</p>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Model / Method</th>
+                            <th>Validation Split</th>
+                            <th>MAE</th>
+                            <th>R² Score</th>
+                            <th>Precision@20% (against proxy)</th>
+                            <th>Primary Interpretation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>W04 Rule Baseline</strong></td>
+                            <td>Random / Grouped</td>
+                            <td>—</td>
+                            <td>—</td>
+                            <td><strong>0.3425</strong></td>
+                            <td>Heuristic staleness & volume rule</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ridge Regression</strong></td>
+                            <td>Random Split</td>
+                            <td>7.6682</td>
+                            <td>0.5072</td>
+                            <td><strong>0.8167</strong></td>
+                            <td>Linear benchmark</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Ridge Regression</strong></td>
+                            <td>Client-Grouped</td>
+                            <td>8.0816</td>
+                            <td>0.4780</td>
+                            <td><strong>0.8401</strong></td>
+                            <td>Linear client out-of-sample</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Decision Tree (d=5)</strong></td>
+                            <td>Random Split</td>
+                            <td>1.5521</td>
+                            <td>0.9608</td>
+                            <td><strong>0.9733</strong></td>
+                            <td>Shallow interpretable tree</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Decision Tree (d=5)</strong></td>
+                            <td>Client-Grouped</td>
+                            <td>1.6576</td>
+                            <td>0.9565</td>
+                            <td><strong>0.9821</strong></td>
+                            <td>Shallow tree out-of-sample</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Random Forest</strong></td>
+                            <td>Random Split</td>
+                            <td>0.0712</td>
+                            <td>0.9984</td>
+                            <td><strong>0.9992</strong></td>
+                            <td>Proxy formula reconstruction</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Random Forest</strong></td>
+                            <td>Client-Grouped</td>
+                            <td>0.1076</td>
+                            <td>0.9975</td>
+                            <td><strong>1.0000</strong></td>
+                            <td>Proxy formula reconstruction</td>
+                        </tr>
+                        <tr>
+                            <td><strong>HistGradientBoosting</strong></td>
+                            <td>Random Split</td>
+                            <td>0.2014</td>
+                            <td>0.9961</td>
+                            <td><strong>0.9992</strong></td>
+                            <td>Proxy formula reconstruction</td>
+                        </tr>
+                        <tr>
+                            <td><strong>HistGradientBoosting</strong></td>
+                            <td>Client-Grouped</td>
+                            <td>0.2269</td>
+                            <td>0.9962</td>
+                            <td><strong>1.0000</strong></td>
+                            <td>Proxy formula reconstruction</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="callout callout-info">
+                <div class="callout-title">Signal Audit Findings</div>
+                <p>Independent signal tests confirmed that average search position (<code>avg_position</code>) is the strongest observed signal ($r = -0.6166$), followed by click-through rate ($r = +0.1418$) and content age ($r = -0.1102$).</p>
+            </div>
+        </section>
+
+        <!-- SECTION 9: ERROR ANALYSIS / TRANSPARENCY FINDING -->
+        <section id="error-analysis">
+            <div class="section-header">
+                <span class="section-num">08</span>
+                <h2>Error Analysis & Methodological Finding</h2>
+            </div>
+            
+            <div class="callout callout-finding">
+                <div class="callout-title">Key Methodological Finding: Proxy Formula Reconstruction</div>
+                <p>ML models substantially outperform the heuristic baseline when reproducing the structured health-score proxy. However, near-perfect metrics (Random Forest $R^2 = 0.9984$, Precision@20% = <strong>0.9992</strong>) reflect <strong>reconstruction of the synthetic target formula</strong>, NOT demonstrated prediction of post-refresh traffic growth or Google search algorithm behavior.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 10: ACTION PLAYBOOK -->
+        <section id="playbook">
+            <div class="section-header">
+                <span class="section-num">09</span>
+                <h2>Operational Action Playbook</h2>
+            </div>
+            <p>To convert continuous opportunity scores into operational workflow decisions, candidate pages are structured into five action recommendations:</p>
+
+            <div class="actions-grid">
+                <div class="action-card">
+                    <div class="action-card-header">
+                        <span class="action-name">Refresh</span>
+                        <span class="action-count">13,358 (44.5%)</span>
+                    </div>
+                    <div class="action-desc">Pure refresh candidates exhibiting decaying search performance and high content age.</div>
+                </div>
+
+                <div class="action-card">
+                    <div class="action-card-header">
+                        <span class="action-name">Refresh & Engagement</span>
+                        <span class="action-count">8,383 (27.9%)</span>
+                    </div>
+                    <div class="action-desc">Low scroll and engagement rates requiring content formatting and structural updates.</div>
+                </div>
+
+                <div class="action-card">
+                    <div class="action-card-header">
+                        <span class="action-name">Refresh & CTR Review</span>
+                        <span class="action-count">6,199 (20.7%)</span>
+                    </div>
+                    <div class="action-desc">High impressions but low click-through rates; prime candidates for title tag optimization.</div>
+                </div>
+
+                <div class="action-card">
+                    <div class="action-card-header">
+                        <span class="action-name">Monitor</span>
+                        <span class="action-count">1,576 (5.3%)</span>
+                    </div>
+                    <div class="action-desc">Healthy performing content requiring zero immediate editorial intervention.</div>
+                </div>
+
+                <div class="action-card">
+                    <div class="action-card-header">
+                        <span class="action-name">Expand & Refresh</span>
+                        <span class="action-count">484 (1.6%)</span>
+                    </div>
+                    <div class="action-desc">Striking-distance pages with strong potential requiring topic depth expansion.</div>
+                </div>
+            </div>
+
+            <!-- VISUAL FIGURES -->
+            <div class="figure-box">
+                <img src="./img/action_distribution.png" alt="Distribution of operational actions recommended across portfolio items">
+                <div class="figure-caption">Figure 1: Verified distribution of operational actions recommended across 30,000 portfolio items.</div>
+            </div>
+
+            <div class="figure-box">
+                <img src="./img/priority_score_distribution.png" alt="Distribution of opportunity priority scores">
+                <div class="figure-caption">Figure 2: Verified distribution of opportunity priority scores across portfolio items.</div>
+            </div>
+        </section>
+
+        <!-- SECTION 11: LIMITATIONS & SCOPE DISCLOSURES -->
+        <section id="limitations">
+            <div class="section-header">
+                <span class="section-num">10</span>
+                <h2>System Capabilities & Explicit Exclusions</h2>
+            </div>
+            
+            <div class="comparison-grid">
+                <div class="comparison-card does">
+                    <div class="comparison-title">&check; System Capabilities (DOES)</div>
+                    <ul class="comparison-list">
+                        <li>Systematically ranks content opportunities across large portfolios</li>
+                        <li>Reproduces multi-variable health proxies with high precision</li>
+                        <li>Provides automated diagnostic reason codes for editors</li>
+                        <li>Supports human-in-the-loop editorial prioritization</li>
+                    </ul>
+                </div>
+
+                <div class="comparison-card does-not">
+                    <div class="comparison-title">&cross; System Exclusions (DOES NOT)</div>
+                    <ul class="comparison-list">
+                        <li>Predict guaranteed post-refresh traffic uplift</li>
+                        <li>Establish causal relationships between updates and rankings</li>
+                        <li>Predict Google search ranking algorithm updates</li>
+                        <li>Guarantee business ROI or financial impact</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 12 & 13: RECOMMENDATIONS & REPRODUCIBILITY -->
+        <section id="reproducibility">
+            <div class="section-header">
+                <span class="section-num">11</span>
+                <h2>Recommendations & Reproducibility</h2>
+            </div>
+            <ul>
+                <li><strong>Editorial Workflow:</strong> Utilize the top 20% priority queue to maximize editorial efficiency, directing human review based on assigned reason codes.</li>
+                <li><strong>Future Data Science Work:</strong> Log exact refresh dates to collect longitudinal 30-day, 60-day, and 90-day post-refresh traffic metrics to build a true causal evaluation dataset.</li>
+                <li><strong>Primary Notebooks:</strong> Available in <code>work/notebooks/</code> (<code>w01_research_question.ipynb</code> through <code>capstone.ipynb</code>).</li>
+                <li><strong>Output Artifacts:</strong> <code>work/outputs/action_queue.csv</code> and <code>work/outputs/action_playbook_summary.json</code>.</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <p><strong>Content Opportunity Scoring & Decision-Support System</strong></p>
+        <p style="margin: 0.5rem 0;">FlyRank Internship Project &middot; August 2026 &middot; <a href="https://github.com/AdityaSharma0909/flyrank-ml-internship" target="_blank">GitHub Repository</a></p>
+        <p style="color: #64748b; font-size: 0.8rem;">Data Credit: Anonymized dataset provided by FlyRank SEO Research Team (March 2026).</p>
+    </footer>
+
+</body>
+</html>
