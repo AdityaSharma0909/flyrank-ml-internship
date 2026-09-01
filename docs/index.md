@@ -232,5 +232,7 @@ $$\text{Research Question} \longrightarrow \text{ML Framing} \longrightarrow \te
 - **Generated Outputs**: Exported to [`work/outputs/action_queue.csv`](https://github.com/AdityaSharma0909/flyrank-ml-internship/blob/main/work/outputs/action_queue.csv) and [`work/outputs/action_playbook_summary.json`](https://github.com/AdityaSharma0909/flyrank-ml-internship/blob/main/work/outputs/action_playbook_summary.json).
 - **Environment Constraints**: Python 3.10+, scikit-learn 1.2+, pandas, matplotlib, seaborn. Random seed = 42.
 
----
-*Data Credit & Citation: Anonymized dataset provided by FlyRank SEO Research Team (March 2026).*
+## 15. Acknowledgments & Data Credit
+
+Built on the [FlyRank ML Internship dataset](https://flyrank.ai/). We gratefully acknowledge the FlyRank SEO Research Team for providing the anonymized dataset and research framework for this project.
+

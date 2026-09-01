@@ -1,0 +1,19 @@
+{
+  "total_content_items": 30000,
+  "action_counts": {
+    "refresh": 13358,
+    "refresh_and_review_engagement": 8383,
+    "refresh_and_review_ctr": 6199,
+    "monitor": 1576,
+    "expand_and_refresh": 484
+  },
+  "top_reason_codes": {
+    "Moderate refresh priority candidate": 8740,
+    "Low scroll and engagement rate": 8383,
+    "Low overall health score priority": 4618,
+    "Moderate priority with CTR optimization opportunity": 3122,
+    "High impressions but low click-through rate": 3077
+  },
+  "mean_opportunity_score": 58.023833333333336,
+  "high_priority_count": 16562
+}
